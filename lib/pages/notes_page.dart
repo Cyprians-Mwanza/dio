@@ -11,6 +11,8 @@ class NotesPage extends StatefulWidget {
 }
 
 class _NotesPageState extends State<NotesPage> {
+  final ApiService _apiService = ApiService();
+
   Note? _note;
   bool _isLoading = true;
   String? _error;
@@ -30,7 +32,7 @@ class _NotesPageState extends State<NotesPage> {
     });
 
     try {
-      final note = await fetchNoteById(noteIdToDisplay);
+      final note = await _apiService.fetchNoteById(noteIdToDisplay);
       setState(() {
         _note = note;
         _isLoading = false;
@@ -52,33 +54,22 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Widget _buildBody() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
 
     if (_error != null) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'Error: $_error',
-              style: const TextStyle(color: Colors.red),
-              textAlign: TextAlign.center,
-            ),
+            Text('Error: $_error', style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadNote,
-              child: const Text('Retry'),
-            ),
+            ElevatedButton(onPressed: _loadNote, child: const Text('Retry')),
           ],
         ),
       );
     }
 
-    if (_note == null) {
-      return const Center(child: Text('Note not found'));
-    }
+    if (_note == null) return const Center(child: Text('Note not found'));
 
     return Center(
       child: Container(
@@ -113,10 +104,7 @@ class _NotesPageState extends State<NotesPage> {
             const SizedBox(height: 12),
             Text(
               _note!.title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -124,9 +112,7 @@ class _NotesPageState extends State<NotesPage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => NoteDetailPage(note: _note!),
-                  ),
+                  MaterialPageRoute(builder: (context) => NoteDetailPage(note: _note!)),
                 );
               },
               child: const Text("View More Details"),

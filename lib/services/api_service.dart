@@ -1,99 +1,53 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import '../models/note.dart';
-const String baseUrl = "https://jsonplaceholder.typicode.com";
 
+class ApiService {
+  final Dio _dio;
 
-Future<List<Note>> fetchNotes() async {
-  final response = await http.get(
-    Uri.parse("$baseUrl/posts"),
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'FlutterApp',
-    },
-  );
-
-  if (response.statusCode == 200) {
-    final List<dynamic> jsonData = json.decode(response.body);
-    return (jsonData as List)
-        .map((item) => Note.fromJson(item as Map<String, dynamic>))
-        .toList();
-
-  } else {
-    throw Exception('Failed to load notes');
+  ApiService()
+      : _dio = Dio(
+    BaseOptions(
+      baseUrl: 'https://jsonplaceholder.typicode.com',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'FlutterApp',
+      },
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+    ),
+  ) {
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          print('➡ Request: ${options.method} ${options.path}');
+          return handler.next(options);
+        },
+        onResponse: (response, handler) {
+          print(' Response: ${response.statusCode}');
+          return handler.next(response);
+        },
+        onError: (error, handler) {
+          print(' Error: ${error.message}');
+          return handler.next(error);
+        },
+      ),
+    );
   }
-}
 
+  Future<Note> fetchNoteById(int id) async {
+    try {
+      final response = await _dio.get('/posts/$id');
 
-Future<Note> fetchNoteById(int id) async {
-  final response = await http.get(
-    Uri.parse("$baseUrl/posts/$id"),
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'FlutterApp',
-    },
-  );
-
-
-  if (response.statusCode == 200) {
-    final Map<String, dynamic> jsonData = json.decode(response.body);
-    return Note.fromJson(jsonData);
-  } else {
-    throw Exception('Failed to load note');
-  }
-}
-
-
-Future<Note> addNote(String title, String body) async {
-  final response = await http.post(
-    Uri.parse("$baseUrl/posts"),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: json.encode({
-      'title': title,
-      'body': body,
-      'userId': 1,
-    }),
-  );
-
-  if (response.statusCode == 201) {
-    return Note.fromJson(json.decode(response.body));
-  } else {
-    throw Exception('Failed to add note');
-  }
-}
-
-Future<Note> updateNote(int id, String title, String body) async {
-  final response = await http.put(
-    Uri.parse("$baseUrl/posts/$id"),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: json.encode({
-      'id': id,
-      'title': title,
-      'body': body,
-      'userId': 1,
-    }),
-  );
-
-  if (response.statusCode == 200) {
-    return Note.fromJson(json.decode(response.body));
-  } else {
-    throw Exception('Failed to update note');
-  }
-}
-
-Future<void> deleteNote(int id) async {
-  final response = await http.delete(
-    Uri.parse("$baseUrl/posts/$id"),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  );
-
-  if (response.statusCode != 200) {
-    throw Exception('Failed to delete note');
+      if (response.statusCode == 200) {
+        return Note.fromJson(response.data);
+      } else {
+        throw Exception('Failed to load note. Code: ${response.statusCode}');
+      }
+    } on DioException catch (e) {
+      final message = e.response != null
+          ? 'Error ${e.response?.statusCode}: ${e.response?.statusMessage}'
+          : 'Connection error: ${e.message}';
+      throw Exception(message);
+    }
   }
 }

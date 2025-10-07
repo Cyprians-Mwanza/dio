@@ -1,4 +1,4 @@
-class Note{
+class Note {
   final int id;
   final String title;
   final String body;
@@ -6,13 +6,14 @@ class Note{
   Note({
     required this.id,
     required this.title,
-    required this.body
+    required this.body,
   });
-  factory Note.fromJson(Map<String, dynamic>json){
+
+  factory Note.fromJson(Map<String, dynamic> json) {
     return Note(
-        id: json['id'],
-        title: json['title'],
-        body: json['body']
+      id: json['id'],
+      title: json['title'],
+      body: json['body'],
     );
   }
 }
