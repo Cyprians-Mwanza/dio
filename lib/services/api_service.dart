@@ -4,9 +4,8 @@ import '../models/note.dart';
 class ApiService {
   final Dio _dio;
 
-  ApiService()
-      : _dio = Dio(
-    BaseOptions(
+  ApiService() : _dio = Dio() {
+    _dio.options = BaseOptions(
       baseUrl: 'https://jsonplaceholder.typicode.com',
       headers: {
         'Content-Type': 'application/json',
@@ -14,8 +13,8 @@ class ApiService {
       },
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
-    ),
-  ) {
+    );
+
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -33,7 +32,6 @@ class ApiService {
       ),
     );
   }
-
   Future<Note> fetchNoteById(int id) async {
     try {
       final response = await _dio.get('/posts/$id');
