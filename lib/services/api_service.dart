@@ -19,7 +19,7 @@ class ApiService {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          print('➡ Request: ${options.method} ${options.path}');
+          print(' Request: ${options.method} ${options.path}');
           return handler.next(options);
         },
         onResponse: (response, handler) {
